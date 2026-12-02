@@ -29,3 +29,4 @@
 
 ### Jobs
 - solid queue
+- all jobs must be indepondent 

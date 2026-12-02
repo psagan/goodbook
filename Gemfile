@@ -42,4 +42,4 @@ group :development, :test do
   gem "rubocop-rails-omakase", require: false
 end
 
-gem "faker", "~> 3.8", groups: [:development, :test]
+gem "faker", "~> 3.8", groups: [ :development, :test ]
