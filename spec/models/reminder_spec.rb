@@ -22,6 +22,14 @@ RSpec.describe Reminder do
     expect(reminder.errors[:kind]).to include("has already been taken")
   end
 
+  it_behaves_like "a unique database index", { borrowing: -> { create(:borrowing) }, kind: :on_due_date }
+
+  it "rejects an unknown kind in the database" do
+    reminder.kind = "soon"
+
+    expect { reminder.save(validate: false) }.to raise_error(ActiveRecord::CheckViolation)
+  end
+
   it "requires payload subject" do
     reminder.payload = { "to" => "reader@example.com", "body" => "Please return the book." }
 

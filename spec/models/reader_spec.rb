@@ -6,6 +6,8 @@ RSpec.describe Reader do
   it { is_expected.to be_valid }
 
   it_behaves_like "a model with a six digit code", :card_number
+  it_behaves_like "a unique database index", { card_number: "900001" }
+  it_behaves_like "a unique database index", { email: "taken@example.com" }
 
   it "requires a unique email" do
     create(:reader, email: "taken@example.com")

@@ -6,6 +6,7 @@ RSpec.describe Book do
   it { is_expected.to be_valid }
 
   it_behaves_like "a model with a six digit code", :serial_number
+  it_behaves_like "a unique database index", { serial_number: "900001" }
 
   it "requires title" do
     book.title = ""

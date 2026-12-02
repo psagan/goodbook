@@ -26,6 +26,8 @@ RSpec.describe Borrowing do
     expect(borrowing.errors[:due_on]).to include("must be 30 days after borrowed_at")
   end
 
+  it_behaves_like "a unique database index", { book: -> { create(:book) } }
+
   it "rejects returned_at before borrowed_at" do
     borrowing.returned_at = borrowing.borrowed_at - 1.hour
 
