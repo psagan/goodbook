@@ -2,6 +2,31 @@
 
 Architectural and design decisions for this project.
 
+## Quick start and manual testing
+
+Prepare the database, start the server (`bin/rails server`), then try the API on `http://localhost:3000`.
+
+Create a book:
+
+```bash
+curl -X POST http://localhost:3000/api/v1/books \
+  -H "Content-Type: application/json" \
+  -d '{
+    "book": {
+      "serial_number": "000123",
+      "title": "Dune",
+      "author": "Frank Herbert"
+    }
+  }'
+```
+
+Delete a book by `serial_number`:
+
+```bash
+curl -X DELETE http://localhost:3000/api/v1/books/000123 \
+  -H "Content-Type: application/json"
+```
+
 ## Decisions
 
 ### Database structure
