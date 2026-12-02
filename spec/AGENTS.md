@@ -5,6 +5,7 @@
 - in specs, rely on FactoryBot defaults and traits for associations; override associations only when the scenario requires explicit control (e.g. DB constraints), not out of habit
 - in a request spec, when an example group checks a validation error and the record is not persisted, add `include_examples "does not persiste the book"` instead of rewriting that example
 - the model spec describes every validation rule and its message
-- a service spec expects the model command (`create!` or `destroy!`) to have been called; it does not repeat model validation messages
-- an abstract service spec also stubs that command to raise and expects `.call` to raise the same exception
+- a concrete CRUD service spec is only the shared example and the model it must resolve: `it_behaves_like "create service", Book` or `it_behaves_like "delete service", Book`; the examples live in `spec/support/shared_examples/` and expect `described_class.model_class` to equal that model, so a wrong model such as `Reader` fails
+- that shared example expects the model command (`create!` or `destroy!`) to have been called; it does not repeat model validation messages
+- an abstract service spec (`CreateService`, `DeleteService`) stays local and also stubs that command to raise, expecting `.call` to raise the same exception
 - a request spec uses real records for the success path and checks status plus JSON shape for one failure; when the model spec already owns that rule, the request may stub the service
