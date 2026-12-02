@@ -90,10 +90,6 @@ production:
     database: goodbook_production
     username: goodbook
     password: <%= ENV["GOODBOOK_DATABASE_PASSWORD"] %>
-  cache:
-    <<: *primary_production
-    database: goodbook_production_cache
-    migrations_paths: db/cache_migrate
   queue:
     <<: *primary_production
     database: goodbook_production_queue
