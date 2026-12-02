@@ -20,13 +20,8 @@ RSpec.describe "DELETE /api/v1/books/:serial_number", type: :request do
     end
   end
 
-  context "when the book cannot be destroyed" do
-    before do
-      book.errors.add(:base, "cannot destroy")
-      allow(Books::DeleteService).to receive(:call).and_raise(
-        ActiveRecord::RecordNotDestroyed.new("Failed to destroy the record", book)
-      )
-    end
+  context "when the book has a borrowing" do
+    before { create(:borrowing, book:) }
 
     it "returns unprocessable content" do
       delete_book
@@ -34,10 +29,18 @@ RSpec.describe "DELETE /api/v1/books/:serial_number", type: :request do
       expect(response).to have_http_status(:unprocessable_content)
     end
 
-    it "returns the record errors" do
+    it "returns the dependent borrowings error" do
       delete_book
 
-      expect(response.parsed_body["errors"]["base"]).to include("cannot destroy")
+      expect(response.parsed_body["errors"]["base"]).to include(
+        "Cannot delete record because dependent borrowings exist"
+      )
+    end
+
+    it "keeps the book" do
+      book
+
+      expect { delete_book }.not_to change(Book, :count)
     end
   end
 

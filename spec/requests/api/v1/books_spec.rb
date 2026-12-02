@@ -90,21 +90,21 @@ RSpec.describe "POST /api/v1/books", type: :request do
     end
   end
 
-  context "when the database rejects a duplicate serial number" do
-    before do
-      allow(Books::CreateService).to receive(:call).and_raise(ActiveRecord::RecordNotUnique.new("duplicate key"))
-    end
+  context "when the serial number is taken" do
+    before { create(:book, serial_number: book_attributes[:serial_number]) }
 
-    it "returns unprocessable entity" do
+    it "returns unprocessable content" do
       create_book
 
       expect(response).to have_http_status(:unprocessable_content)
     end
 
-    it "returns a taken error" do
+    it "returns the serial number error" do
       create_book
 
-      expect(response.parsed_body["errors"]["base"]).to include("has already been taken")
+      expect(response.parsed_body["errors"]["serial_number"]).to include("has already been taken")
     end
+
+    include_examples "does not persiste the book"
   end
 end

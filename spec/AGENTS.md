@@ -8,4 +8,5 @@
 - a concrete CRUD service spec is only the shared example and the model it must resolve: `it_behaves_like "create service", Book` or `it_behaves_like "delete service", Book`; the examples live in `spec/support/shared_examples/` and expect `described_class.model_class` to equal that model, so a wrong model such as `Reader` fails
 - that shared example expects the model command (`create!` or `destroy!`) to have been called; it does not repeat model validation messages
 - an abstract service spec (`CreateService`, `DeleteService`) stays local and also stubs that command to raise, expecting `.call` to raise the same exception
-- a request spec uses real records for the success path and checks status plus JSON shape for one failure; when the model spec already owns that rule, the request may stub the service
+- a request spec drives the real stack and the database: one success and the real failures a client can cause, checking status and JSON shape; it does not stub the application's own services or models
+- stub in a request spec only an outside boundary (HTTP, mail, clock, payments); a failure the model already owns, such as a unique index race, stays in the model spec
