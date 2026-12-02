@@ -4,7 +4,7 @@ RSpec.describe CreateService do
   subject(:service) { service_class.new(params:) }
 
   let(:service_class) { Books::GenericCreateService }
-  let(:params) { { serial_number: "000321", title: "Dune", author: "Frank Herbert" } }
+  let(:params) { attributes_for(:book) }
   let(:model) { class_double(Book) }
 
   before do

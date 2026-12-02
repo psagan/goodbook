@@ -4,7 +4,7 @@ RSpec.describe DeleteService do
   subject(:service) { service_class.new(serial_number:) }
 
   let(:service_class) { Books::GenericDeleteService }
-  let(:serial_number) { "000123" }
+  let(:serial_number) { attributes_for(:book)[:serial_number] }
   let(:record) { instance_double(Book) }
   let(:model) { class_double(Book) }
 
