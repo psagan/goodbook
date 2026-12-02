@@ -9,6 +9,12 @@ module Api
         render_json(book, status: :created, only: %i[serial_number title author])
       end
 
+      def destroy
+        ::Books::DeleteService.call(serial_number: params[:id])
+
+        head :no_content
+      end
+
       private
 
       def book_params

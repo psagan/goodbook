@@ -21,4 +21,21 @@ RSpec.describe Book do
     expect(book).not_to be_valid
     expect(book.errors[:author]).to include("can't be blank")
   end
+
+  it "is not destroyed when it has a borrowing" do
+    persisted_book = create(:book)
+    create(:borrowing, book: persisted_book)
+
+    expect(persisted_book.destroy).to be(false)
+  end
+
+  it "reports dependent borrowings" do
+    persisted_book = create(:book)
+    create(:borrowing, book: persisted_book)
+    persisted_book.destroy
+
+    expect(persisted_book.errors[:base]).to include(
+      "Cannot delete record because dependent borrowings exist"
+    )
+  end
 end
