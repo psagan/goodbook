@@ -25,3 +25,6 @@
 /config/*.key
 .cursor
 
+# Keep the Ruby version in the repo. A global gitignore often hides this file.
+!.ruby-version
+

@@ -40,6 +40,6 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
-end
 
-gem "faker", "~> 3.8", groups: [ :development, :test ]
+  gem "faker", "~> 3.8"
+end
