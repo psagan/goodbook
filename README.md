@@ -20,16 +20,18 @@ curl -X POST http://localhost:3000/api/v1/books \
   }'
 ```
 
-List books. `borrowed` is true when the book has an open borrowing:
+List books. `borrowed` is true when the book has an open borrowing. The list is one page (`page`, `items`; default 20, max 100):
 
 ```bash
 curl http://localhost:3000/api/v1/books
+curl "http://localhost:3000/api/v1/books?page=2&items=5"
 ```
 
-Fetch one book by `serial_number`:
+Fetch one book by `serial_number`, together with one page of its borrowing history. `page` and `items` apply to that history:
 
 ```bash
 curl http://localhost:3000/api/v1/books/000123
+curl "http://localhost:3000/api/v1/books/000123?page=2&items=5"
 ```
 
 Delete a book by `serial_number`:
@@ -50,6 +52,8 @@ curl -X DELETE http://localhost:3000/api/v1/books/000123 \
 ### API Design
 - I've decided to use versioned API under V1 directory. It's good to made such decision on the beginning for future API development.
 - API workflow is based on exception handling and returingn proper error message based on exception details.
+- Book index and the borrowing history on a single book are paginated with [Pagy](https://github.com/ddnexus/pagy). A page is `{ data, links, meta }`. `links` has `first`, `last`, `prev`, and `next` (`null` when that page does not apply). `meta` has `current_page`, `items_per_page`, `total_count`, and `total_pages`. Query params are `page` and `items` (default 20, max 100). A page past the end returns 416.
+- `GET /api/v1/books/:serial_number` returns the book and one page of its borrowing history together. The history is a second query with the reader preloaded, not a join onto the book row. Records stay flat objects from the attributes adapter. This is the pagination envelope used by JSON:API collections, not a full JSON:API document.
 
 ### AI
 - I use AI for speedup development and codebase exploration.

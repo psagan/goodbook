@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
 class FetchService < ApplicationService
-  def initialize(identifier: nil, selects: nil)
+  def initialize(identifier: nil, selects: nil, params: {})
     @identifier = identifier
     @selects = selects
+    @params = params
   end
 
   def call
@@ -12,7 +13,7 @@ class FetchService < ApplicationService
 
   private
 
-  attr_reader :identifier, :query, :selects
+  attr_reader :identifier, :query, :selects, :params
 
   def base
     model

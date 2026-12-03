@@ -24,7 +24,8 @@
 ## Public API 
 - this project exposes public, json API
 - the JSON shape of a record lives in an active_model_serializers serializer, not in the controller
-- use the attributes adapter, so one record stays a flat object and a list stays an array
+- use the attributes adapter, so one record stays a flat object
+- a paginated collection is `{ data, links, meta }`; `data` holds the flat records. `links` has `first`, `last`, `prev`, and `next` (`null` when that page does not apply). `meta` has `current_page`, `items_per_page`, `total_count`, and `total_pages`. Query params are `page` and `items` (default 20, max 100). A page past the end returns 416
 - erros in API are handled by exceptions based flow
 - we properly test each endpoint
 

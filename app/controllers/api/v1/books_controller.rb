@@ -4,15 +4,18 @@ module Api
   module V1
     class BooksController < ApplicationController
       def index
-        books = ::Books::FetchService.call(selects: :borrowed)
+        @pagy, books = pagy(:offset, ::Books::FetchService.call(selects: :borrowed))
 
-        render json: books, each_serializer: BookSerializer
+        render json: page_of(books, each_serializer: BookSerializer)
       end
 
       def show
         book = ::Books::FetchService.call(identifier: params[:id])
+        @pagy, borrowings = pagy(:offset, ::Borrowings::FetchService.call(selects: :for_book, params: { book: }))
 
-        render json: book, serializer: BookSerializer
+        render json: book,
+               serializer: BookSerializer,
+               borrowings: page_of(borrowings, each_serializer: BorrowingSerializer)
       end
 
       def create

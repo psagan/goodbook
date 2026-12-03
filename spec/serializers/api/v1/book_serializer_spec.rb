@@ -34,4 +34,14 @@ RSpec.describe Api::V1::BookSerializer do
       end
     end
   end
+
+  context "when a borrowings page is passed" do
+    subject(:payload) { described_class.new(book, borrowings:).as_json }
+
+    let(:borrowings) { instance_double(Api::V1::PaginatedCollection, as_json: { data: [] }) }
+
+    it "adds that page" do
+      expect(payload[:borrowings]).to eq(data: [])
+    end
+  end
 end
