@@ -2,6 +2,32 @@
 
 Architectural and design decisions for this project. Testing instructions.
 
+## Decisions
+
+### Code design
+- To keep controllers and models thin I implemented services (service based approach) - which are responsible for single, specific operations like creat, update, delete, fetch. This way we have business logic encapsulated in service entities which have single responsibility.
+
+### Database structure
+- Primary keys use `bigint` instead of UUID. The app is internal-facing: the public identifier is already the book serial number or the reader library card number. Internal numeric ids are not exposed for guessing, so UUIDs would not add security in exchange for larger, slower indexes on foreign keys and joins.
+- books `serial_number` and reader `card_number` are not treated as PK (Primary Key), they are treated as technical numbers given by library. Let's keep PK as a standard incremented pg key. `serial_number` and `card_number` generation are not under scope of this task. They are `strings` to allow specific format like `000001`.
+- A book is borrowed when it has an open borrowing (`returned_at` is null). Only the list of books exposes that flag. At most one open borrowing per book is guaranteed by the partial unique index.
+- Book related fetch or destroy methods are using unique book's `serial_number` instead of the database id. Library staff already know this number, so the API does not expose the internal primary key. The column stays a unique string, which keeps leading zeros such as `000123`. It is safe as a public identifier because it is unique, stable, and not reassigned. Show, destroy, and borrow/return all use the same number.
+
+### Return reminders
+An open loan lasts 30 days. Every day at 08:00 (`Europe/Warsaw`) a job sends two reminders for books that are still out: one while the due date is 1–3 days away, and one on the due date or later. The next run catches a missed day. The message states the real due date. Each book is its own job, so one failure does not stop the others. A reminder already stored for that loan is skipped. If the job skips the day that is exactly 3 days before the due date, the next run still sends the reminder and names the real due date, so it does not say that 3 days are left when only 2 remain.
+
+The app does not send real email. The payload (`to`, `subject`, `body`) is written to the log and stored on `reminders`. In development, Letter Opener opens the message in a browser. In a container without a desktop that window may not open; the file still lands in `tmp/letter_opener`, and the payload stays in the database. Production does not deliver mail. Run `bin/jobs` so the daily schedule fires.
+
+### API Design
+- I've decided to use versioned API under V1 directory. It's good to made such decision on the beginning for future API development.
+- API workflow is based on exception handling and returingn proper error message based on exception details.
+- Book index and the borrowing history on a single book are paginated. I believe this matters for every API that can return a large amount of data, especially the borrowing history, which grows over time. 
+- `GET /api/v1/books/:serial_number` returns the book and one page of its borrowing history together. The history is a second query with the reader preloaded, not a join onto the book row. Records stay flat objects from the attributes adapter. This is the pagination envelope used by JSON:API collections.
+
+## Next iterations
+
+There is no endpoint to create a reader. The seed in Quick start adds card `000456`. Many other staff tasks could be added too, and the clearest gap is editing a book when the title or author was entered wrong.
+
 ## Quick start and manual testing
 
 Start the API and PostgreSQL:
@@ -80,29 +106,3 @@ Delete a book by `serial_number`:
 curl -X DELETE http://localhost:3000/api/v1/books/000123 \
   -H "Content-Type: application/json"
 ```
-
-## Decisions
-
-### Code design
-- To keep controllers and models thin I implemented services (service based approach) - which are responsible for single, specific operations like creat, update, delete, fetch. This way we have business logic encapsulated in service entities which have single responsibility.
-
-### Database structure
-- Primary keys use `bigint` instead of UUID. The app is internal-facing: the public identifier is already the book serial number or the reader library card number. Internal numeric ids are not exposed for guessing, so UUIDs would not add security in exchange for larger, slower indexes on foreign keys and joins.
-- books `serial_number` and reader `card_number` are not treated as PK (Primary Key), they are treated as technical numbers given by library. Let's keep PK as a standard incremented pg key. `serial_number` and `card_number` generation are not under scope of this task. They are `strings` to allow specific format like `000001`.
-- A book is borrowed when it has an open borrowing (`returned_at` is null). Only the list of books exposes that flag. At most one open borrowing per book is guaranteed by the partial unique index.
-- Book related fetch or destroy methods are using unique book's `serial_number` instead of the database id. Library staff already know this number, so the API does not expose the internal primary key. The column stays a unique string, which keeps leading zeros such as `000123`. It is safe as a public identifier because it is unique, stable, and not reassigned. Show, destroy, and borrow/return all use the same number.
-
-### Return reminders
-An open loan lasts 30 days. Every day at 08:00 (`Europe/Warsaw`) a job sends two reminders for books that are still out: one while the due date is 1–3 days away, and one on the due date or later. The next run catches a missed day. The message states the real due date. Each book is its own job, so one failure does not stop the others. A reminder already stored for that loan is skipped. If the job skips the day that is exactly 3 days before the due date, the next run still sends the reminder and names the real due date, so it does not say that 3 days are left when only 2 remain.
-
-The app does not send real email. The payload (`to`, `subject`, `body`) is written to the log and stored on `reminders`. In development, Letter Opener opens the message in a browser. In a container without a desktop that window may not open; the file still lands in `tmp/letter_opener`, and the payload stays in the database. Production does not deliver mail. Run `bin/jobs` so the daily schedule fires.
-
-### API Design
-- I've decided to use versioned API under V1 directory. It's good to made such decision on the beginning for future API development.
-- API workflow is based on exception handling and returingn proper error message based on exception details.
-- Book index and the borrowing history on a single book are paginated. I believe this matters for every API that can return a large amount of data, especially the borrowing history, which grows over time. 
-- `GET /api/v1/books/:serial_number` returns the book and one page of its borrowing history together. The history is a second query with the reader preloaded, not a join onto the book row. Records stay flat objects from the attributes adapter. This is the pagination envelope used by JSON:API collections.
-
-## What can be implemented in next iteration.
-
-There is no endpoint to create a reader. The seed in Quick start adds card `000456`. Many other staff tasks could be added too, and the clearest gap is editing a book when the title or author was entered wrong.
