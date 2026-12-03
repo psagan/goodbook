@@ -3,10 +3,22 @@
 module Api
   module V1
     class BooksController < ApplicationController
+      def index
+        books = ::Books::FetchService.call(selects: :borrowed)
+
+        render json: books, each_serializer: BookSerializer
+      end
+
+      def show
+        book = ::Books::FetchService.call(identifier: params[:id])
+
+        render json: book, serializer: BookSerializer
+      end
+
       def create
         book = ::Books::CreateService.call(params: book_params)
 
-        render_json(book, status: :created, only: %i[serial_number title author])
+        render json: book, serializer: BookSerializer, status: :created
       end
 
       def destroy

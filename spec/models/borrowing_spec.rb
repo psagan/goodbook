@@ -3,37 +3,39 @@
 RSpec.describe Borrowing do
   subject(:borrowing) { build(:borrowing) }
 
-  it { is_expected.to be_valid }
+  describe "validation" do
+    it { is_expected.to be_valid }
 
-  it "requires borrowed_at" do
-    borrowing.borrowed_at = nil
+    it "requires borrowed_at" do
+      borrowing.borrowed_at = nil
 
-    expect(borrowing).not_to be_valid
-    expect(borrowing.errors[:borrowed_at]).to include("can't be blank")
-  end
+      expect(borrowing).not_to be_valid
+      expect(borrowing.errors[:borrowed_at]).to include("can't be blank")
+    end
 
-  it "requires due_on" do
-    borrowing.due_on = nil
+    it "requires due_on" do
+      borrowing.due_on = nil
 
-    expect(borrowing).not_to be_valid
-    expect(borrowing.errors[:due_on]).to include("can't be blank")
-  end
+      expect(borrowing).not_to be_valid
+      expect(borrowing.errors[:due_on]).to include("can't be blank")
+    end
 
-  it "requires due_on to be 30 days after borrowed_at" do
-    borrowing.due_on = borrowing.borrowed_at.to_date + 1.day
+    it "requires due_on to be 30 days after borrowed_at" do
+      borrowing.due_on = borrowing.borrowed_at.to_date + 1.day
 
-    expect(borrowing).not_to be_valid
-    expect(borrowing.errors[:due_on]).to include("must be 30 days after borrowed_at")
+      expect(borrowing).not_to be_valid
+      expect(borrowing.errors[:due_on]).to include("must be 30 days after borrowed_at")
+    end
+
+    it "rejects returned_at before borrowed_at" do
+      borrowing.returned_at = borrowing.borrowed_at - 1.hour
+
+      expect(borrowing).not_to be_valid
+      expect(borrowing.errors[:returned_at]).to include("must be on or after borrowed_at")
+    end
   end
 
   it_behaves_like "a unique database index", { book: -> { create(:book) } }
-
-  it "rejects returned_at before borrowed_at" do
-    borrowing.returned_at = borrowing.borrowed_at - 1.hour
-
-    expect(borrowing).not_to be_valid
-    expect(borrowing.errors[:returned_at]).to include("must be on or after borrowed_at")
-  end
 
   describe ".open" do
     let(:open_borrowing) { create(:borrowing) }

@@ -31,14 +31,9 @@ module Api
         render_errors({ base: [ exception.message ] }, status: :bad_request)
       end
 
-      def render_json(entity, status:, only: nil)
-        options = only.nil? ? {} : { only: }
-        render json: entity.as_json(options), status:
-      end
-
       def render_errors(errors, status:)
         payload = errors.respond_to?(:messages) ? errors.messages : errors
-        render_json({ errors: payload }, status:)
+        render json: { errors: payload }, status:
       end
     end
   end

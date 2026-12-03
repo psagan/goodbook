@@ -4,8 +4,12 @@
 - shared examples take only what must differ (e.g. attribute name); infer factory from `described_class` when possible; fixed example values stay inside the shared example, not caller params
 - in specs, rely on FactoryBot defaults and traits for associations; override associations only when the scenario requires explicit control (e.g. DB constraints), not out of habit
 - in a request spec, when an example group checks a validation error and the record is not persisted, add `include_examples "does not persiste the book"` instead of rewriting that example
-- the model spec describes every validation rule and its message
+- the model spec describes every validation rule and its message inside `describe "validation"`; database constraints stay outside that group
+- group examples for one method under `describe "#instance_method"` or `describe ".class_method"`
+- split those examples into contexts by how the method is called; a single-record lookup such as "when an identifier is provided" stays apart from a list such as "when fetching all records"
 - a concrete CRUD service spec is only the shared example and the model it must resolve: `it_behaves_like "create service", Book` or `it_behaves_like "delete service", Book`; the examples live in `spec/support/shared_examples/` and expect `described_class.model_class` to equal that model, so a wrong model such as `Reader` fails
+- a concrete fetch service spec is `it_behaves_like "fetch service", Book`, plus examples for that model's public identifier and any payload the service adds
+- the abstract `FetchService` spec stubs `all` and `find_by!`, and also stubs `find_by!` to raise
 - that shared example expects the model command (`create!` or `destroy!`) to have been called; it does not repeat model validation messages
 - an abstract service spec (`CreateService`, `DeleteService`) stays local and also stubs that command to raise, expecting `.call` to raise the same exception
 - a request spec drives the real stack and the database: one success and the real failures a client can cause, checking status and JSON shape; it does not stub the application's own services or models
