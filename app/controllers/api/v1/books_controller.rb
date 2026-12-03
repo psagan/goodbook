@@ -25,7 +25,7 @@ module Api
       end
 
       def destroy
-        ::Books::DeleteService.call(serial_number: params[:id])
+        ::Books::DeleteService.call(identifier: params[:id])
 
         head :no_content
       end

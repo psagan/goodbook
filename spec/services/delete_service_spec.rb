@@ -1,17 +1,17 @@
 # frozen_string_literal: true
 
 RSpec.describe DeleteService do
-  subject(:service) { service_class.new(serial_number:) }
+  subject(:service) { service_class.new(identifier:) }
 
   let(:service_class) { Books::GenericDeleteService }
-  let(:serial_number) { attributes_for(:book)[:serial_number] }
+  let(:identifier) { 42 }
   let(:record) { instance_double(Book) }
   let(:model) { class_double(Book) }
 
   before do
     stub_const("Books::GenericDeleteService", Class.new(described_class))
     allow(service).to receive(:model).and_return(model)
-    allow(model).to receive(:find_by!).with(serial_number:).and_return(record)
+    allow(model).to receive(:find_by!).with(id: identifier).and_return(record)
     allow(record).to receive(:destroy!)
   end
 
