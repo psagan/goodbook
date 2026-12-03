@@ -34,6 +34,25 @@ curl http://localhost:3000/api/v1/books/000123
 curl "http://localhost:3000/api/v1/books/000123?page=2&items=5"
 ```
 
+Borrow a book for 30 days. The reader is identified by `card_number`:
+
+```bash
+curl -X POST http://localhost:3000/api/v1/books/000123/borrow \
+  -H "Content-Type: application/json" \
+  -d '{
+    "reader": {
+      "card_number": "000456"
+    }
+  }'
+```
+
+Return that book. The open borrowing is the one for this `serial_number`:
+
+```bash
+curl -X POST http://localhost:3000/api/v1/books/000123/return \
+  -H "Content-Type: application/json"
+```
+
 Delete a book by `serial_number`:
 
 ```bash

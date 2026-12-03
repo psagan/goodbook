@@ -6,10 +6,14 @@ class CreateService < ApplicationService
   end
 
   def call
-    model.create!(params)
+    model.create!(custom_payload)
   end
 
   private
 
   attr_reader :params
+
+  def custom_payload
+    params
+  end
 end

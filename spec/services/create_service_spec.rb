@@ -19,6 +19,15 @@ RSpec.describe CreateService do
     expect(model).to have_received(:create!).with(params)
   end
 
+  it "creates the record with custom_payload" do
+    payload = params.merge(title: "Merged")
+    allow(service).to receive(:custom_payload).and_return(payload)
+
+    service.call
+
+    expect(model).to have_received(:create!).with(payload)
+  end
+
   context "when create! raises" do
     before { allow(model).to receive(:create!).and_raise(ActiveRecord::RecordInvalid) }
 

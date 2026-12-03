@@ -17,8 +17,11 @@ RSpec.shared_examples "create service" do |model_class|
     end
 
     it "creates the record with create!" do
+      allow(service).to receive(:custom_payload).and_return(params)
+
       service.call
 
+      expect(service).to have_received(:custom_payload)
       expect(model).to have_received(:create!).with(params)
     end
   end

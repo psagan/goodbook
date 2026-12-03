@@ -7,7 +7,12 @@ Rails.application.routes.draw do
 
   namespace :api do
     namespace :v1 do
-      resources :books, only: %i[index show create destroy]
+      resources :books, only: %i[index show create destroy] do
+        member do
+          post :borrow
+          post :return, action: :return_book
+        end
+      end
     end
   end
 end
