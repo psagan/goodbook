@@ -17,7 +17,8 @@ RSpec.describe Books::FetchService do
     end
 
     context "when fetching all records" do
-      subject(:fetched_books) { described_class.call(selects: :borrowed) }
+      subject(:fetched_books) { described_class.call(**params) }
+      let(:params) { {} }
 
       let!(:available_book) { create(:book) }
       let!(:borrowed_book) { create(:book) }
@@ -28,32 +29,34 @@ RSpec.describe Books::FetchService do
         create(:borrowing, :returned, book: returned_book)
       end
 
-      it "loads only the serializer columns" do
-        expect(fetched_books.map { |book| book.attributes.except("id", "borrowed") }).to contain_exactly(
-          columns_for(available_book),
-          columns_for(borrowed_book),
-          columns_for(returned_book)
-        )
+      context 'when no additional params' do
+        it "returns all books" do
+          expect(fetched_books).to contain_exactly(available_book, borrowed_book, returned_book)
+        end
       end
 
-      it "selects borrowed from the open borrowing" do
-        expect(borrowed_by_serial_number).to eq(
-          available_book.serial_number => false,
-          borrowed_book.serial_number => true,
-          returned_book.serial_number => false
-        )
-      end
+      context 'when selects are provided' do
+        let(:params) { { selects: :borrowed } }
+        let(:selected_attribute_keys) { %w[serial_number title author borrowed] }
 
-      def columns_for(book)
-        {
-          "serial_number" => book.serial_number,
-          "title" => book.title,
-          "author" => book.author
-        }
-      end
+        it "returns books with borrowed flag" do
+          attributes = fetched_books.map { |book| book.attributes.slice(*selected_attribute_keys) }
 
-      def borrowed_by_serial_number
-        fetched_books.index_by(&:serial_number).transform_values { |book| book.read_attribute(:borrowed) }
+          expect(attributes).to contain_exactly(
+            columns_for(available_book, borrowed: false),
+            columns_for(borrowed_book, borrowed: true),
+            columns_for(returned_book, borrowed: false)
+          )
+        end
+
+        def columns_for(book, borrowed: false)
+          {
+            "serial_number" => book.serial_number,
+            "title" => book.title,
+            "author" => book.author,
+            "borrowed" => borrowed
+          }
+        end
       end
     end
   end
