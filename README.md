@@ -4,7 +4,15 @@ Architectural and design decisions for this project.
 
 ## Quick start and manual testing
 
-Prepare the database, start the server (`bin/rails server`), then try the API on `http://localhost:3000`.
+Start the API and PostgreSQL:
+
+```bash
+docker compose up
+```
+
+The API is then on `http://localhost:3000`.
+
+To run it on the host instead, prepare the database, start the server (`bin/rails server`), and use the same address.
 
 Create a book:
 

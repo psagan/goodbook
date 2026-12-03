@@ -18,11 +18,10 @@ Rails.application.configure do
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   # config.asset_host = "http://assets.example.com"
 
-  # Assume all access to the app is happening through a SSL-terminating reverse proxy.
-  config.assume_ssl = true
-
-  # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
-  config.force_ssl = true
+  # Docker Compose serves plain HTTP (`FORCE_SSL=false`). Elsewhere SSL stays on.
+  ssl_required = ENV.fetch("FORCE_SSL", "true") == "true"
+  config.assume_ssl = ssl_required
+  config.force_ssl = ssl_required
 
   # Skip http-to-https redirect for the default health check endpoint.
   # config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
