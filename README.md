@@ -5,7 +5,7 @@ Architectural and design decisions for this project. Testing instructions.
 ## Decisions
 
 ### Code design
-- To keep controllers and models thin I implemented services (service based approach) - which are responsible for single, specific operations like creat, update, delete, fetch. This way we have business logic encapsulated in service entities which have single responsibility.
+- To keep controllers and models thin I implemented services (service based approach) - which are responsible for single, specific operations like create, update, delete, fetch. This way we have business logic encapsulated in service entities which have single responsibility.
 
 ### Database structure
 - Primary keys use `bigint` instead of UUID. The app is internal-facing: the public identifier is already the book serial number or the reader library card number. Internal numeric ids are not exposed for guessing, so UUIDs would not add security in exchange for larger, slower indexes on foreign keys and joins.
@@ -19,9 +19,9 @@ An open loan lasts 30 days. Every day at 08:00 (`Europe/Warsaw`) a job sends two
 The app does not send real email. The payload (`to`, `subject`, `body`) is written to the log and stored on `reminders`. In development, Letter Opener opens the message in a browser. In a container without a desktop that window may not open; the file still lands in `tmp/letter_opener`, and the payload stays in the database. Production does not deliver mail. Run `bin/jobs` so the daily schedule fires.
 
 ### API Design
-- I've decided to use versioned API under V1 directory. It's good to made such decision on the beginning for future API development.
-- API workflow is based on exception handling and returingn proper error message based on exception details.
-- Book index and the borrowing history on a single book are paginated. I believe this matters for every API that can return a large amount of data, especially the borrowing history, which grows over time. 
+- I've decided to use versioned API under V1 directory. It's good to make such a decision at the beginning for future API development.
+- API workflow is based on exception handling and returning a proper error message based on exception details.
+- Book index and the borrowing history on a single book are paginated. I believe this matters for every API that can return a large amount of data, especially the borrowing history, which grows over time.
 - `GET /api/v1/books/:serial_number` returns the book and one page of its borrowing history together. The history is a second query with the reader preloaded, not a join onto the book row. Records stay flat objects from the attributes adapter. This is the pagination envelope used by JSON:API collections.
 
 ## Next iterations
