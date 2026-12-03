@@ -1,6 +1,6 @@
 # README
 
-Architectural and design decisions for this project.
+Architectural and design decisions for this project. Testing instructions.
 
 ## Quick start and manual testing
 
@@ -12,7 +12,20 @@ docker compose up
 
 The API is then on `http://localhost:3000`.
 
-To run it on the host instead, prepare the database, start the server (`bin/rails server`), and use the same address.
+### Database preparation
+There is no endpoint to create a reader. To allow manual testing I've created seed and clear tasks:
+
+```bash
+docker compose exec web bin/rails db:seed
+```
+
+Empty the books, readers, borrowings, and reminders. The tables stay:
+
+```bash
+docker compose exec web bin/rails db:clear
+```
+
+### Testing with curl
 
 Create a book:
 
@@ -71,7 +84,7 @@ curl -X DELETE http://localhost:3000/api/v1/books/000123 \
 ## Decisions
 
 ### Code design
-- To keep controllers and models thin I implemented services - which are responsible for single operation like creat, update, delete, fetch.
+- To keep controllers and models thin I implemented services (service based approach) - which are responsible for single, specific operations like creat, update, delete, fetch. This way we have business logic encapsulated in service entities which have single responsibility.
 
 ### Database structure
 - Primary keys use `bigint` instead of UUID. The app is internal-facing: the public identifier is already the book serial number or the reader library card number. Internal numeric ids are not exposed for guessing, so UUIDs would not add security in exchange for larger, slower indexes on foreign keys and joins.
@@ -80,22 +93,16 @@ curl -X DELETE http://localhost:3000/api/v1/books/000123 \
 - Book related fetch or destroy methods are using unique book's `serial_number` instead of the database id. Library staff already know this number, so the API does not expose the internal primary key. The column stays a unique string, which keeps leading zeros such as `000123`. It is safe as a public identifier because it is unique, stable, and not reassigned. Show, destroy, and borrow/return all use the same number.
 
 ### Return reminders
-An open loan lasts 30 days. Every day at 08:00 (`Europe/Warsaw`) a job sends two reminders for books that are still out: one while the due date is 1–3 days away, and one on the due date or later. The next run catches a missed day. The message states the real due date. Each book is its own job, so one failure does not stop the others. A reminder already stored for that loan is skipped.
+An open loan lasts 30 days. Every day at 08:00 (`Europe/Warsaw`) a job sends two reminders for books that are still out: one while the due date is 1–3 days away, and one on the due date or later. The next run catches a missed day. The message states the real due date. Each book is its own job, so one failure does not stop the others. A reminder already stored for that loan is skipped. If the job skips the day that is exactly 3 days before the due date, the next run still sends the reminder and names the real due date, so it does not say that 3 days are left when only 2 remain.
 
 The app does not send real email. The payload (`to`, `subject`, `body`) is written to the log and stored on `reminders`. In development, Letter Opener opens the message in a browser. In a container without a desktop that window may not open; the file still lands in `tmp/letter_opener`, and the payload stays in the database. Production does not deliver mail. Run `bin/jobs` so the daily schedule fires.
 
 ### API Design
 - I've decided to use versioned API under V1 directory. It's good to made such decision on the beginning for future API development.
 - API workflow is based on exception handling and returingn proper error message based on exception details.
-- Book index and the borrowing history on a single book are paginated with [Pagy](https://github.com/ddnexus/pagy). A page is `{ data, links, meta }`. `links` has `first`, `last`, `prev`, and `next` (`null` when that page does not apply). `meta` has `current_page`, `items_per_page`, `total_count`, and `total_pages`. Query params are `page` and `items` (default 20, max 100). A page past the end returns 416.
-- `GET /api/v1/books/:serial_number` returns the book and one page of its borrowing history together. The history is a second query with the reader preloaded, not a join onto the book row. Records stay flat objects from the attributes adapter. This is the pagination envelope used by JSON:API collections, not a full JSON:API document.
+- Book index and the borrowing history on a single book are paginated. I believe this matters for every API that can return a large amount of data, especially the borrowing history, which grows over time. 
+- `GET /api/v1/books/:serial_number` returns the book and one page of its borrowing history together. The history is a second query with the reader preloaded, not a join onto the book row. Records stay flat objects from the attributes adapter. This is the pagination envelope used by JSON:API collections.
 
-### AI
-- I use AI for speedup development and codebase exploration.
-- To shape how AI generates results I created multiple, nested AGENTS.md files which are updated incrementaly during development (new observations and rules are
-added to dedicated file). 
-- I own the architecture and each strategic decision in the code. AI is used to generate boirelplate code (eg: specs). I have the rule: that I must understand everything what is generated by LLM - if something isn't clear I adjust it or ask for correction (then add proper rule in AGENTS.md).
+## What can be implemented in next iteration.
 
-## What's missing
-
-There is no endpoint to create a reader, but `docker compose exec web bin/rails db:seed` fills the database with books and readers, including card `000456` from the borrow example. `docker compose exec web bin/rails db:clear` removes those records and leaves the tables in place.
+There is no endpoint to create a reader. The seed in Quick start adds card `000456`. Many other staff tasks could be added too, and the clearest gap is editing a book when the title or author was entered wrong.
