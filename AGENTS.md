@@ -2,7 +2,7 @@
 - never commit the code - only human can do it
 - code must meet SOLID rules
 - code must meet DRY rules (single source of truth)
-- code must be clean and easily understendable by human (developer's friendly) - so you must use best community practices: Sandi Metz 
+- code must be clean and easily understendable by human (developer's friendly) - so you must use best community practices 
 - before finishing (and before human commit) verify with brakeman and RuboCop; run `bundle exec rubocop -A` then `bundle exec rubocop` so autocorrectable style issues are fixed and the tree is clean
 
 ## Updating README.md

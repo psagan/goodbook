@@ -28,6 +28,10 @@ gem "bootsnap", require: false
 # Use Rack CORS for handling Cross-Origin Resource Sharing (CORS), making cross-origin Ajax possible
 # gem "rack-cors"
 
+group :development do
+  gem "letter_opener"
+end
+
 group :development, :test do
   gem "factory_bot_rails"
   gem "rspec-rails", "~> 8.0"
