@@ -37,12 +37,9 @@ RSpec.describe Books::FetchService do
 
       context 'when selects are provided' do
         let(:params) { { selects: :borrowed } }
-        let(:selected_attribute_keys) { %w[serial_number title author borrowed] }
 
         it "returns books with borrowed flag" do
-          attributes = fetched_books.map { |book| book.attributes.slice(*selected_attribute_keys) }
-
-          expect(attributes).to contain_exactly(
+          expect(fetched_books.map(&:attributes)).to contain_exactly(
             columns_for(available_book, borrowed: false),
             columns_for(borrowed_book, borrowed: true),
             columns_for(returned_book, borrowed: false)
@@ -51,6 +48,7 @@ RSpec.describe Books::FetchService do
 
         def columns_for(book, borrowed: false)
           {
+            "id" => anything,
             "serial_number" => book.serial_number,
             "title" => book.title,
             "author" => book.author,
